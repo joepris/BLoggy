@@ -19,6 +19,7 @@ async function register() {
   loading.value = true
   if(password !== cpassword){
     notyf.error("password and confirm password is not the same")
+    return
   }
   try {
     const payload = {
