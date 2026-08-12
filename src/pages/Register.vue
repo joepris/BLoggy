@@ -16,28 +16,31 @@ const loading = ref(false)
 const isActive = computed(() => email.value !== '' && password.value.length >= 8)
 
 async function register() {
-  loading.value = true
-  if(password !== cpassword){
-    notyf.error("password and confirm password is not the same")
+  if (password.value !== cpassword.value) {
+    notyf.error("Password and confirm password do not match")
     return
   }
+
+  loading.value = true
+  
   try {
     const payload = {
       email: email.value,
       password: password.value,
     }
 
-    if (username.value.trim()) {
+    if (username.value?.trim()) {
       payload.username = username.value.trim()
     }
 
     const response = await api.post('/users/register', payload)
 
-    notyf.success(response.message || 'Registered successfully')
+    notyf.success(response.data?.message || response.message || 'Registered successfully')
     router.push({ name: 'Login' })
   } catch (error) {
     console.error(error)
-    notyf.error(error.message || 'Registration failed. Try again.')
+    const errorMsg = error.response?.data?.message || error.message || 'Registration failed. Try again.'
+    notyf.error(errorMsg)
   } finally {
     loading.value = false
   }
